@@ -1,0 +1,99 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = "Léa-Maude Montpetit",
+  description = "Portfolio of Léa-Maude Montpetit: computer science student, game developer and aerodynamics intern.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@400;600&display=swap"
+    />
+    <!-- Runs before paint: lets CSS know JS is on, and skips the intro if it was already seen this session. -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try {
+        if (sessionStorage.getItem("intro-seen")) document.documentElement.classList.add("skip-intro");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  @property --accent {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #9db4ff;
+  }
+
+  :root {
+    --bg: #0b0e1a;
+    --ink: #eef1fb;
+    --muted: #8a91ab;
+    --accent: #9db4ff;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --sans: "Bricolage Grotesque", system-ui, sans-serif;
+    transition: --accent 1.2s ease;
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: hidden;
+    /* faint dot grid, like a HUD / graph paper */
+    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /* The custom cursor replaces the system one, only on mouse/trackpad devices */
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+</style>
