@@ -1,0 +1,404 @@
+---
+// Work section. Each project is one object in this list; edit freely.
+// "role" is what YOU did (shown as "My part"). "links" are the buttons (one per repo; [] for none).
+// icon: "game", "briefcase", "cards", "pot", "calendar", "signal" or "pin"
+const projects = [
+  {
+    title: "The Interactive Chronicles",
+    type: "Web Programming I · School final project",
+    year: "2025",
+    icon: "game",
+    text: "A small hub of browser mini-games. Players pick characters loaded from a public API, earn money in games like a cookie clicker and a candy-factory tycoon, then spend it in a shop. Progress is saved in the browser.",
+    role: "Everything, from the Figma designs to the code.",
+    tech: ["JavaScript", "HTML", "CSS", "jQuery", "REST API", "Figma"],
+    links: [{ label: "View code", href: "https://github.com/LeaMaudeM/Web-1-Final-Project-2025" }],
+  },
+  {
+    title: "Active Portfolio",
+    type: "Full-stack · Innovation Hub",
+    year: "2026",
+    icon: "briefcase",
+    text: "A web app for keeping track of your professional experience in one place: what you did, for how long, and your skills, awards and hobbies, ready for your next resume or interview.",
+    role: "Everything: the Express and MongoDB API, and the React frontend, with input validation, clear error pages and 50 automated tests.",
+    tech: ["React", "TypeScript", "Express", "MongoDB", "Vitest", "React-Bootstrap"],
+    links: [
+      { label: "Frontend", href: "https://github.com/LeaMaudeM/user-experience-frontend" },
+      { label: "Backend", href: "https://github.com/LeaMaudeM/user-experience-backend" },
+    ],
+  },
+  {
+    title: "Pokémon Collection",
+    type: "Full-stack · School solo project",
+    year: "2026",
+    icon: "cards",
+    text: "A full-stack app for building your own Pokémon collection, shown as cards with each one's name, type and picture. It remembers your name, and the About page switches between English and French.",
+    role: "Everything, frontend and backend, built step by step through my web programming course.",
+    tech: ["React", "TypeScript", "Express", "MongoDB", "Jest", "Cookies"],
+    links: [
+      { label: "Frontend", href: "https://github.com/LeaMaudeM/pokemon-frontend" },
+      { label: "Backend", href: "https://github.com/LeaMaudeM/pokemon-backend" },
+    ],
+  },
+  {
+    title: "ChopChop",
+    type: "Web Programming III · School team project",
+    year: "2026",
+    icon: "pot",
+    text: "A cookbook platform where you can save and organize recipes, plan meals, track your pantry and get recipe ideas from AI. It's split into eight .NET services behind one React app.",
+    role: "I built the Recipe Management and Cookbook services, backend and React screens. I also added profile picture upload that works across devices, set up the Aspire AppHost, and made the architecture diagram.",
+    tech: ["C#", "ASP.NET Core", "Entity Framework", "SQL Server", "React", "TypeScript", ".NET Aspire", "Docker"],
+    links: [{ label: "View code", href: "https://github.com/PolaricksX/ChopChop" }],
+  },
+  {
+    title: "HomeCalendar",
+    type: "Application Development I · School team project",
+    year: "2026",
+    icon: "calendar",
+    text: "A desktop calendar app for organizing events by category. You can add, edit and delete events, filter by date or category, and see summaries by month or category.",
+    role: "A bit of everything: the events table with its date and category filters, the light and dark themes, adding events and categories, and the presenter's unit tests.",
+    tech: ["C#", "WPF", "SQLite", "MVP pattern", "xUnit"],
+    links: [{ label: "View code", href: "https://github.com/LeaMaudeM/HomeCalendar_WPF" }],
+  },
+
+  // More projects, ready to add back once their repos are public:
+  // {
+  //   title: "Signal Lost",
+  //   type: "Game Programming · group project",
+  //   year: "2026",
+  //   icon: "signal",
+  //   text: "A top-down sci-fi game set inside a starship. You explore the ship, use its consoles and solve puzzles to bring systems back online.",
+  //   role: "I built two of the puzzles: a musical signal decoder, and a circuit puzzle where you rotate tiles to route power and unlock the reactor.",
+  //   tech: ["JavaScript", "HTML Canvas", "State machines"],
+  //   links: [{ label: "View code", href: "https://github.com/JAC-CS-Game-Programming-F26/game-programming-final-project-group-18" }],
+  // },
+  // {
+  //   title: "SpotConnect",
+  //   type: "App Development II · group project",
+  //   year: "2026",
+  //   icon: "pin",
+  //   text: "An Android app built to work offline first and keep user data on the device instead of uploading it.",
+  //   role: "I connected Firebase and the local database, and designed the map system, which saves where each match happened and shows it as an approximate area instead of an exact location.",
+  //   tech: ["Android", "Firebase", "Local database"],
+  //   links: [{ label: "View code", href: "https://github.com/Kube-slide/5A6-group-project" }],
+  // },
+];
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <div class="work-inner">
+    <p class="section-label" data-reveal><span>03</span> Work</p>
+    <h2 class="work-title" id="work-title" data-reveal>Things I've built</h2>
+
+    <ol class="projects">
+      {
+        projects.map((p, i) => (
+          <li class="project" data-reveal data-spotlight>
+            <div class="project-side">
+              <span class="project-num" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span class="project-icon" aria-hidden="true">
+                {p.icon === "signal" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+                    <path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8" />
+                  </svg>
+                )}
+                {p.icon === "pin" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                    <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+                    <circle cx="12" cy="10" r="2.3" />
+                  </svg>
+                )}
+                {p.icon === "briefcase" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+                    <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M11 12.5v1.5h2v-1.5" />
+                  </svg>
+                )}
+                {p.icon === "cards" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="3.5" width="11" height="15" rx="2" />
+                    <path d="M5.5 7.5 5 8a2 2 0 0 0-.3 2.6l5.6 9a2 2 0 0 0 2.6.7l.6-.3" />
+                    <circle cx="13.5" cy="11" r="2.2" />
+                  </svg>
+                )}
+                {p.icon === "pot" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 11h16v4.5a4.5 4.5 0 0 1-4.5 4.5h-7A4.5 4.5 0 0 1 4 15.5V11ZM2.5 11h19M9 7.5c0-1 1-1.5 1-2.5M13 7.5c0-1 1-1.5 1-2.5" />
+                  </svg>
+                )}
+                {p.icon === "game" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.6 3a2.6 2.6 0 0 1-4.4 1.3L14.4 16H9.6l-1.5 1.7a2.6 2.6 0 0 1-4.4-1.3l-.6-3A4.5 4.5 0 0 1 7.5 8ZM8 11v3M6.5 12.5h3" />
+                    <circle cx="15.5" cy="11.5" r="0.8" fill="currentColor" stroke="none" />
+                    <circle cx="17" cy="13.5" r="0.8" fill="currentColor" stroke="none" />
+                  </svg>
+                )}
+                {p.icon === "calendar" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+                    <path d="M3.5 10h17M8 3v4M16 3v4" />
+                    <circle cx="9" cy="14.5" r="0.9" fill="currentColor" stroke="none" />
+                    <circle cx="13" cy="14.5" r="0.9" fill="currentColor" stroke="none" />
+                  </svg>
+                )}
+              </span>
+            </div>
+
+            <div class="project-main">
+              <p class="project-meta">
+                <span>{p.type}</span>
+                {p.year && <span class="project-year">{p.year}</span>}
+              </p>
+              <h3 class="project-title">{p.title}</h3>
+              <p class="project-text">{p.text}</p>
+              {p.role && (
+                <p class="project-role">
+                  <span class="role-label">My part</span>
+                  {p.role}
+                </p>
+              )}
+              <ul class="chips">
+                {p.tech.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            </div>
+
+            {p.links.length > 0 && (
+              <div class="project-links">
+                {p.links.map((l) => (
+                  <a class="project-link" href={l.href} target="_blank" rel="noopener" data-magnetic="0.3">
+                    {l.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .work {
+    position: relative;
+    z-index: 3;
+    min-height: 100svh;
+    padding: clamp(6rem, 14vh, 9rem) clamp(1.25rem, 6vw, 6rem) clamp(6rem, 14vh, 9rem);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+  .work-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .section-label span {
+    color: var(--accent);
+  }
+  .section-label::after {
+    content: "";
+    flex: 0 0 4rem;
+    height: 1px;
+    background: color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+
+  .work-title {
+    margin: 1.5rem 0 clamp(2.5rem, 6vh, 4rem);
+    font-size: clamp(2.4rem, 6.2vw, 5.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    font-weight: normal;
+    font-variation-settings: "wght" 560, "wdth" 85, "opsz" 96;
+  }
+
+  .projects {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .project {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: 1.5rem 2rem;
+    align-items: start;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 22px;
+    background:
+      radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, -40%),
+        color-mix(in srgb, var(--accent) 12%, transparent),
+        transparent 70%
+      ),
+      color-mix(in srgb, var(--bg) 70%, transparent);
+    transition: border-color 0.4s;
+  }
+  .project:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .project-side {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .project-num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+  .project-icon {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    color: var(--accent);
+    transition: background 0.35s, color 0.35s;
+  }
+  .project-icon svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .project:hover .project-icon {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .project-year {
+    color: var(--accent);
+  }
+  .project-title {
+    margin-top: 0.6rem;
+    font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: normal;
+    font-variation-settings: "wght" 600, "wdth" 88, "opsz" 96;
+  }
+  .project-text {
+    margin-top: 0.9rem;
+    max-width: 62ch;
+    font-size: clamp(1rem, 1.25vw, 1.12rem);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--ink) 78%, var(--muted));
+  }
+  .project-role {
+    margin-top: 0.9rem;
+    max-width: 62ch;
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .role-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    padding: 0.4em 0.9em;
+    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+  }
+
+  .project-links {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: stretch;
+  }
+  .project-link {
+    display: inline-block;
+    text-align: center;
+    padding: 0.75em 1.3em;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: translate 0.25s ease-out, border-color 0.3s, color 0.3s, background 0.3s;
+  }
+  .project-link:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  :global(.js) [data-reveal] {
+    opacity: 0;
+    translate: 0 24px;
+    transition:
+      opacity 0.9s ease calc(var(--d, 0) * 120ms),
+      translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0) * 120ms),
+      border-color 0.4s;
+  }
+  :global(.js) [data-reveal].is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (max-width: 860px) {
+    .project {
+      grid-template-columns: 1fr;
+    }
+    .project-side {
+      grid-auto-flow: column;
+      align-items: center;
+      justify-content: start;
+    }
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) [data-reveal] {
+      opacity: 1;
+      translate: none;
+    }
+  }
+</style>

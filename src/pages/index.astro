@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import About from "../components/About.astro";
 import Contact from "../components/Contact.astro";
+import Work from "../components/Work.astro";
 import { ZONES } from "../data/zones.js";
 
 // Split the name into letters so each one can animate and react to the cursor.
@@ -86,6 +87,7 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   </main>
 
   <About />
+  <Work />
   <Contact />
 
   <footer class="hud" aria-hidden="true">
