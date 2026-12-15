@@ -1,4 +1,9 @@
 ---
+// Fonts are self-hosted (installed with npm), so they load fast and work offline.
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
+
 interface Props {
   title?: string;
   description?: string;
@@ -17,12 +22,6 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@400;600&display=swap"
-    />
     <!-- Runs before paint: lets CSS know JS is on, and skips the intro if it was already seen this session. -->
     <script is:inline>
       document.documentElement.classList.add("js");
@@ -49,7 +48,7 @@ const {
     --muted: #8a91ab;
     --accent: #9db4ff;
     --mono: "JetBrains Mono", ui-monospace, monospace;
-    --sans: "Bricolage Grotesque", system-ui, sans-serif;
+    --sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
     transition: --accent 1.2s ease;
     color-scheme: dark;
   }

@@ -145,15 +145,15 @@ export function initZones() {
 
 // Live local clock in the HUD
 export function initClock() {
-  const el = document.getElementById("clock");
-  if (!el) return;
+  const els = document.querySelectorAll("[data-clock]");
+  if (!els.length) return;
   const fmt = new Intl.DateTimeFormat("en-CA", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
     timeZone: "America/Toronto",
   });
-  const tick = () => (el.textContent = fmt.format(new Date()));
+  const tick = () => els.forEach((el) => (el.textContent = fmt.format(new Date())));
   tick();
   setInterval(tick, 10_000);
 }

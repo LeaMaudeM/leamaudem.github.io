@@ -1,10 +1,10 @@
 import { pointer, finePointer, reducedMotion } from "./pointer.js";
 
-// Letters of the name swell (heavier + narrower + lifted) as the cursor gets close.
+// Letters of the name (and the "Say hi." heading) swell (heavier + narrower + lifted) as the cursor gets close.
 export function initName() {
   if (!finePointer || reducedMotion) return;
 
-  const letters = [...document.querySelectorAll(".name .char")];
+  const letters = [...document.querySelectorAll(".name .char, [data-proximity] .char")];
   const RADIUS = 260;
   let lastX = -1;
   let lastY = -1;

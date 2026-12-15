@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
 import { ZONES } from "../data/zones.js";
 
 // Split the name into letters so each one can animate and react to the cursor.
@@ -85,6 +86,7 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   </main>
 
   <About />
+  <Contact />
 
   <footer class="hud" aria-hidden="true">
     <span class="hud-coords" id="coords">X 0000 · Y 0000</span>
@@ -95,7 +97,7 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
       <span class="zone-index" id="zone-index">01/{String(ZONES.length).padStart(2, "0")}</span>
       <span class="zone-caption" id="zone-caption">{ZONES[0].caption}</span>
     </span>
-    <span class="hud-place">QC, Canada · <span id="clock">--:--</span></span>
+    <span class="hud-place">QC, Canada · <span id="clock" data-clock>--:--</span></span>
   </footer>
 </BaseLayout>
 
@@ -107,9 +109,11 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   import { initPlane } from "../scripts/plane.js";
   import { initSpace } from "../scripts/space.js";
   import { initAbout } from "../scripts/about.js";
+  import { initContact } from "../scripts/contact.js";
 
   initSpace(document.getElementById("space"));
   initAbout();
+  initContact();
   initCursor();
   initZones();
   initClock();
@@ -194,8 +198,12 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   .bg-word .word {
     display: flex;
     white-space: nowrap;
-    color: color-mix(in srgb, var(--accent) 6%, transparent);
-    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--accent) 40%, transparent);
+    /* The variable font's letters are built from overlapping shapes. A plain outline traces those
+       overlaps too, which looks doubled/blurry on smaller screens. Drawing the stroke first and an
+       opaque fill on top hides the inner lines and leaves a crisp outer edge. */
+    color: color-mix(in srgb, var(--accent) 7%, var(--bg));
+    -webkit-text-stroke: 3px color-mix(in srgb, var(--accent) 42%, var(--bg));
+    paint-order: stroke fill;
   }
   /* each letter is a window (reel) onto a vertical strip of letters */
   .bg-word .reel {

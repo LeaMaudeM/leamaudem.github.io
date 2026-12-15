@@ -46,7 +46,10 @@ export function initAbout() {
   addEventListener("resize", onScroll);
   onScroll();
 
-  // 4. Spotlight that follows the cursor inside cards
+  // 4. Tabs (Overview / Skills / Hackathons): click, arrow keys, and #links like /#skills
+  initTabs();
+
+  // 5. Spotlight that follows the cursor inside cards
   document.querySelectorAll("[data-spotlight]").forEach((el) => {
     el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
@@ -54,4 +57,69 @@ export function initAbout() {
       el.style.setProperty("--my", `${e.clientY - r.top}px`);
     });
   });
+}
+
+function initTabs() {
+  const list = document.querySelector('.tabs[role="tablist"]');
+  if (!list) return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const indicator = list.querySelector(".tab-indicator");
+
+  function moveIndicator(tab) {
+    indicator.style.setProperty("--x", `${tab.offsetLeft}px`);
+    indicator.style.setProperty("--w", `${tab.offsetWidth}px`);
+  }
+
+  function select(tab, { focus = false, animate = true } = {}) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute("aria-controls"));
+      if (!panel) continue;
+      if (on && panel.hidden) {
+        panel.hidden = false;
+        if (animate) {
+          panel.classList.remove("is-entering");
+          void panel.offsetWidth; // restart the animation
+          panel.classList.add("is-entering");
+        }
+      } else if (!on) {
+        panel.hidden = true;
+      }
+    }
+    moveIndicator(tab);
+    if (focus) tab.focus();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+      if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === "Home") next = tabs[0];
+      if (e.key === "End") next = tabs[tabs.length - 1];
+      if (next) {
+        e.preventDefault();
+        select(next, { focus: true });
+      }
+    });
+  });
+
+  // links like leamaudem.github.io/#skills open that tab
+  function fromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const tab = tabs.find((t) => t.getAttribute("aria-controls") === id);
+    if (tab) {
+      select(tab, { animate: false });
+      document.getElementById("about")?.scrollIntoView();
+    }
+  }
+  addEventListener("hashchange", fromHash);
+
+  select(tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0], { animate: false });
+  fromHash();
+  addEventListener("resize", () => moveIndicator(tabs.find((t) => t.tabIndex === 0)));
+  document.fonts?.ready.then(() => moveIndicator(tabs.find((t) => t.tabIndex === 0)));
 }

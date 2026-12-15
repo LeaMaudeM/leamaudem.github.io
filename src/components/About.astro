@@ -1,8 +1,8 @@
 ---
 // About section. All the text lives here, so it's easy to edit.
 
-const statement = "Software developer at heart. Aerospace by choice.";
-const words = statement.split(" "); // words after "heart." are tinted with the accent colour
+const statement = "I build software. Lately, for aerospace.";
+const words = statement.split(" "); // words after "software." are tinted with the accent colour
 
 const facts = [
   { label: "Based in", value: "Québec, Canada" },
@@ -20,14 +20,14 @@ const timeline = [
     when: "2022 – 2025",
     role: "Programming Instructor",
     org: "StudioXP",
-    text: "Taught Unity and C# for three years. Explaining code clearly is how I learned to write it clearly.",
+    text: "Taught programming for three years, mostly Unity and C#.",
   },
   {
     tag: "Am",
     when: "2026 – now",
     role: "Aerodynamics Intern",
     org: "CAE",
-    text: "Started the automation of cockpit data extraction from the ground up: no requirements existed, so I wrote them and worked with domain experts to build it.",
+    text: "Started the project to automate cockpit data extraction. I wrote the requirements and worked with the engineers who know the data.",
     current: true,
   },
   {
@@ -35,12 +35,50 @@ const timeline = [
     when: "Winter 2027",
     role: "DEC in Computer Science",
     org: "John Abbott College",
-    text: "Graduating, and going further into software development, with my sights set on aerospace and space.",
+    text: "Finishing the Computer Science program. After that, more software, and hopefully space someday.",
   },
 ];
 
-// Edit this list to match what you actually want to show
-const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "Android", "Azure", "Git"];
+// Tabs under the headline. To add one (e.g. Interests): add it here, then add a matching
+// <div class="panel" id="..."> below.
+const tabs = [
+  { id: "overview", label: "Overview" },
+  { id: "skills", label: "Skills" },
+  { id: "hackathons", label: "Hackathons" },
+];
+
+// Skills: edit freely
+const techSkills = [
+  { category: "Programming languages", items: ["C#", "Python", "JavaScript", "TypeScript", "SQL", "Kotlin"] },
+  { category: "Web development", items: ["HTML", "CSS", "React"] },
+  { category: "Databases", items: ["SQL", "MongoDB"] },
+  { category: "Cybersecurity", items: ["Cryptography", "Network security", "Vulnerability analysis"] },
+  { category: "Networking", items: ["Cisco Packet Tracer", "VLANs", "VPNs", "DHCP", "Routing"] },
+  { category: "Operating systems", items: ["Linux", "Bash", "PowerShell", "Multiprocessing"] },
+  { category: "Development tools", items: ["Git", "GitHub", "VS Code"] },
+  { category: "Other", items: ["REST APIs", "Asynchronous programming", "Object-oriented programming"] },
+];
+
+const softSkills = [
+  "Adaptability",
+  "Attention to detail",
+  "Independent learning",
+  "Teamwork and collaboration",
+  "Tutoring and communication",
+  "Bilingual: French and English",
+];
+
+// Hackathons: add more objects to this list as you do more of them
+const hackathons = [
+  {
+    event: "JACHack",
+    year: "2025",
+    project: "Budgeteer",
+    text: "A budgeting web app we built as a team. You sign in, enter your income and monthly spending by category (or add your own categories), and it uses the Gemini API to give feedback on each one.",
+    tech: ["JavaScript", "HTML", "CSS", "Auth0", "Gemini API"],
+    link: "https://github.com/CaioNunes56/Budgeteer",
+  },
+];
 ---
 
 <section class="about" id="about" aria-labelledby="about-title">
@@ -48,25 +86,46 @@ const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "A
     <p class="section-label" data-reveal><span>02</span> About</p>
 
     <h2 class="statement" id="about-title" aria-label={statement}>
-      {words.map((w, i) => <span class:list={["w", { accent: i >= 4 }]} aria-hidden="true">{w} </span>)}
+      {words.map((w, i) => <span class:list={["w", { accent: i >= 3 }]} aria-hidden="true">{w} </span>)}
     </h2>
 
+    <div class="tabs" role="tablist" aria-label="About me" data-reveal>
+      {
+        tabs.map((t, i) => (
+          <button
+            class="tab"
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-controls={t.id}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            data-tab={t.id}
+          >
+            <span class="tab-num">{String(i + 1).padStart(2, "0")}</span>
+            {t.label}
+          </button>
+        ))
+      }
+      <span class="tab-indicator" aria-hidden="true"></span>
+    </div>
+
+    <!-- Overview -->
+    <div class="panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
     <div class="about-grid">
       <div class="about-copy">
         <p data-reveal>
-          I'm Léa-Maude Montpetit, a computer science student at John Abbott College, graduating in Winter 2027.
-          I'm passionate about software development: building tools that are clear, reliable and genuinely make
-          people's work easier.
+          I'm Léa-Maude, a computer science student at John Abbott College. I graduate in Winter 2027. What I enjoy
+          most is software development: figuring out what a tool needs to do, then building it.
         </p>
         <p data-reveal style="--d: 1">
-          Today I'm an aerodynamics intern at <strong>CAE</strong>. There, I started the automation of cockpit data
-          extraction from scratch. With no requirements to start from, I wrote them myself, worked closely with
-          domain experts, and turned a manual process into software.
+          I'm an aerodynamics intern at <strong>CAE</strong>. During my first internship, I started automating how
+          cockpit data gets extracted. Nobody had written requirements for it yet, so I wrote them, spent a lot of
+          time with the engineers who know the data, and got the project going from there.
         </p>
         <p data-reveal style="--d: 2">
-          Before that, I spent three years as a programming instructor at <strong>StudioXP</strong>, teaching Unity
-          and C#. Teaching taught me to break problems down and explain my thinking, skills I use every day as a
-          developer.
+          Before CAE, I taught programming at <strong>StudioXP</strong> for three years, mostly Unity and C#. Having to
+          explain code out loud every week made me a lot better at explaining my own.
         </p>
       </div>
 
@@ -98,11 +157,66 @@ const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "A
         ))
       }
     </ol>
+    </div>
 
-    <div class="skills" data-reveal>
-      <p class="skills-label">Toolbox</p>
-      <ul>
-        {skills.map((s) => <li>{s}</li>)}
+    <!-- Skills -->
+    <div class="panel" id="skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+      <div class="skills-grid">
+        <dl class="tech">
+          {
+            techSkills.map((row, i) => (
+              <div class="tech-row" data-reveal style={`--d: ${Math.min(i, 4) * 0.5}`}>
+                <dt>{row.category}</dt>
+                <dd>
+                  <ul class="chips">
+                    {row.items.map((item) => <li>{item}</li>)}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="soft" data-reveal style="--d: 1">
+          <p class="soft-label">Soft skills</p>
+          <ol>
+            {softSkills.map((item) => <li>{item}</li>)}
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hackathons -->
+    <div class="panel" id="hackathons" role="tabpanel" aria-labelledby="tab-hackathons" hidden>
+      <ul class="hacks">
+        {
+          hackathons.map((h) => (
+            <li class="hack" data-reveal data-spotlight>
+              <p class="hack-event">
+                <span class="hack-name">{h.event}</span>
+                <span class="hack-year">{h.year}</span>
+              </p>
+              <div class="hack-body">
+                <h4 class="hack-project">{h.project}</h4>
+                <p class="hack-text">{h.text}</p>
+                <ul class="chips small">
+                  {h.tech.map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
+              {h.link && (
+                <a class="hack-link" href={h.link} target="_blank" rel="noopener" data-magnetic="0.3">
+                  View on GitHub ↗
+                </a>
+              )}
+            </li>
+          ))
+        }
+        <li class="hack-next" data-reveal style="--d: 1">
+          <span class="hack-next-icon" aria-hidden="true">+</span>
+          <span>
+            <span class="hack-next-title">Open to the next one</span>
+            <span class="hack-next-text">Know a good hackathon? Let me know.</span>
+          </span>
+        </li>
       </ul>
     </div>
   </div>
@@ -112,6 +226,7 @@ const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "A
   .about {
     position: relative;
     z-index: 3;
+    min-height: 100svh; /* a full screen, so Contact doesn't peek in under a short tab */
     padding: clamp(6rem, 14vh, 10rem) clamp(1.25rem, 6vw, 6rem) clamp(7rem, 16vh, 11rem);
     scroll-margin-top: 0;
     /* mostly opaque so text stays readable, while the stars still show through a little */
@@ -309,36 +424,274 @@ const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "A
     color: var(--muted);
   }
 
-  .skills {
+  /* ---------- Skills & hackathons ---------- */
+  /* ---------- Tabs ---------- */
+  .tabs {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.5rem;
-    margin-top: clamp(3rem, 7vh, 4.5rem);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-bottom: clamp(2.5rem, 6vh, 3.5rem);
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .skills-label {
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+    letter-spacing: -0.01em;
+    font-variation-settings: "wght" 500, "wdth" 90;
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+  .tab:hover,
+  .tab[aria-selected="true"] {
+    color: var(--ink);
+  }
+  .tab-num {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+  .tab[aria-selected="true"] .tab-num {
+    opacity: 1;
+  }
+  /* underline that slides to the selected tab */
+  .tab-indicator {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: var(--w, 0);
+    translate: var(--x, 0) 0;
+    background: var(--accent);
+    border-radius: 2px;
+    transition:
+      translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* every tab fills the rest of the screen below the tab bar,
+     so Contact never peeks in while you're reading a short tab */
+  .panel {
+    min-height: calc(100svh - 18rem);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel.is-entering {
+    animation: panel-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  /* Overview's cards sit a bit lower than the intro text */
+  #overview .timeline {
+    margin-top: clamp(3.5rem, 8vh, 5rem);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .tech {
+    border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .tech-row {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .tech-row dt {
     font-family: var(--mono);
     font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: var(--muted);
   }
-  .skills ul {
+  .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.45rem;
     padding: 0;
     list-style: none;
   }
-  .skills li {
-    padding: 0.55em 1.05em;
+  .chips li {
+    padding: 0.4em 0.9em;
     border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
     border-radius: 999px;
     font-family: var(--mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     transition: border-color 0.3s, color 0.3s;
   }
-  .skills li:hover {
+  .chips li:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chips.small li {
+    font-size: 0.7rem;
+  }
+
+  .soft {
+    padding: 1.5rem 1.5rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  .soft-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .soft ol {
+    margin-top: 0.75rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: soft;
+  }
+  .soft li {
+    counter-increment: soft;
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    font-size: 1.02rem;
+  }
+  .soft li:last-child {
+    border-bottom: 0;
+  }
+  .soft li::before {
+    content: counter(soft, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+  }
+
+  .hacks {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .hack {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    gap: 1.5rem 2rem;
+    align-items: start;
+    padding: 1.75rem 1.75rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 18px;
+    background:
+      radial-gradient(
+        360px circle at var(--mx, 50%) var(--my, -40%),
+        color-mix(in srgb, var(--accent) 12%, transparent),
+        transparent 70%
+      ),
+      color-mix(in srgb, var(--bg) 70%, transparent);
+    transition: border-color 0.4s, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease;
+  }
+  .hack:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .hack-event {
+    display: grid;
+    gap: 0.35rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .hack-name {
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+  .hack-year {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .hack-project {
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    font-weight: normal;
+    font-variation-settings: "wght" 600, "wdth" 90;
+  }
+  .hack-text {
+    margin: 0.75rem 0 1rem;
+    max-width: 60ch;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  /* "More to come" placeholder after the last hackathon */
+  .hack-next {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.4rem 1.75rem;
+    border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 18px;
+    color: var(--muted);
+  }
+  .hack-next-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+    color: var(--accent);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .hack-next-title {
+    display: block;
+    color: var(--ink);
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    font-variation-settings: "wght" 560, "wdth" 90;
+  }
+  .hack-next-text {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+
+  .hack-link {
+    display: inline-block;
+    padding: 0.7em 1.2em;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: translate 0.25s ease-out, border-color 0.3s, color 0.3s;
+  }
+  .hack-link:hover {
     border-color: var(--accent);
     color: var(--accent);
   }
@@ -380,6 +733,24 @@ const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "A
     .fact {
       grid-template-columns: 8rem 1fr;
     }
+    .skills-grid {
+      grid-template-columns: 1fr;
+    }
+    .tech-row {
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+    .hack {
+      grid-template-columns: 1fr;
+      padding: 1.4rem;
+    }
+    .hack-event {
+      display: flex;
+      gap: 1rem;
+    }
+    .hack-link {
+      justify-self: start;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -388,6 +759,9 @@ const skills = ["C#", ".NET / ASP.NET Core", "Python", "JavaScript", "Unity", "A
       translate: none;
     }
     .card.current .node {
+      animation: none;
+    }
+    .panel.is-entering {
       animation: none;
     }
   }

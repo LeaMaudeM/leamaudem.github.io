@@ -1,33 +1,26 @@
 import { pointer, finePointer, reducedMotion } from "./pointer.js";
 
-// A small plane that glides after the cursor and settles beside it, nose pointing at it,
-// with a slow gentle bob. Movement uses a critically damped spring ("smooth damp", like
-// Unity's Vector3.SmoothDamp) so it never jerks, overshoots or stutters, at any frame rate.
+// A small plane that follows the cursor like a real plane: it always flies nose-first,
+// turns around in smooth arcs (never backwards), slows down as it arrives, and parks a
+// short distance from the cursor, already facing it. If the cursor comes to it, it just turns to look.
 
 const SIZE = 0.95; // make the plane bigger or smaller here
-const OFFSET = { x: -46, y: 30 }; // where it parks relative to the cursor
-const SMOOTH_TIME = 0.45; // seconds to (roughly) catch up; higher = lazier and smoother
-const MAX_SPEED = 900; // px per second
-const TURN_SMOOTH = 5; // how quickly the nose turns (per second)
+const PARK_R = 80; // how far from the cursor it stops (px)
+const MAX_SPEED = 520; // px per second
+const ARRIVE = 3.2; // how quickly it slows down near its spot (higher = brakes later)
+const MAX_TURN = 4.2; // fastest turn, radians per second
+const TURN_GAIN = 6; // how eagerly it turns toward where it wants to go
+const ACCEL = 5; // how quickly speed changes
+const PARK_IN = 4; // px: fully parked below this distance from its spot
+const PARK_OUT = 35; // px: fully "flying" above this distance
+const SETTLE = 4; // gentle glide into the exact spot when parked
 const TRAIL_LIFE = 900; // ms
-
-// Unity-style SmoothDamp for one axis. vel is { v } and is updated in place.
-function smoothDamp(current, target, vel, smoothTime, dt) {
-  const omega = 2 / smoothTime;
-  const x = omega * dt;
-  const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-  let change = current - target;
-  const maxChange = MAX_SPEED * smoothTime;
-  change = Math.max(-maxChange, Math.min(maxChange, change));
-  const temp = (vel.v + omega * change) * dt;
-  vel.v = (vel.v - omega * temp) * exp;
-  return current - change + (change + temp) * exp;
-}
 
 const smoothstep = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function initPlane(canvas, toggle) {
   if (!canvas || reducedMotion) {
@@ -48,64 +41,76 @@ export function initPlane(canvas, toggle) {
   addEventListener("resize", resize);
 
   // glides in from the bottom-left corner
-  const plane = { x: -30, y: innerHeight * 0.8, heading: -0.4, bank: 0, cruise: 1 };
-  const vx = { v: 0 };
-  const vy = { v: 0 };
+  const plane = { x: -30, y: innerHeight * 0.8, heading: -0.4, speed: 0, bank: 0, fly: 1 };
   const trails = [[], []];
   let last = performance.now();
 
-  function target(now) {
+  // where the plane wants to be, and what it should look at
+  function goal(now) {
     const following = finePointer ? pointer.hasMoved : now - pointer.lastMove < 2500;
-    if (following) return { x: pointer.x + OFFSET.x, y: pointer.y + OFFSET.y, look: pointer };
-    // no cursor (phones, or before the mouse moves): drift along a slow, wide path
-    const s = now * 0.00018;
-    return { x: innerWidth * (0.5 + 0.32 * Math.sin(s)), y: innerHeight * (0.5 + 0.18 * Math.sin(s * 2)), look: null };
+    if (!following) {
+      // no cursor (phones, or before the mouse moves): cruise along a slow, wide path
+      const s = now * 0.00018;
+      return { x: innerWidth * (0.5 + 0.32 * Math.sin(s)), y: innerHeight * (0.5 + 0.18 * Math.sin(s * 2)), look: null };
+    }
+    // the nearest point on a circle around the cursor, so it arrives already facing it
+    const dx = plane.x - pointer.x;
+    const dy = plane.y - pointer.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= PARK_R + 1) return { x: plane.x, y: plane.y, look: pointer }; // close enough: stay put
+    return { x: pointer.x + (dx / d) * PARK_R, y: pointer.y + (dy / d) * PARK_R, look: pointer };
   }
 
   function update(now) {
     const dt = Math.min(0.05, (now - last) / 1000); // seconds, capped so tab-switches don't jump
     last = now;
     if (dt <= 0) return;
-    const t = target(now);
+    const t = goal(now);
 
-    plane.x = smoothDamp(plane.x, t.x, vx, SMOOTH_TIME, dt);
-    plane.y = smoothDamp(plane.y, t.y, vy, SMOOTH_TIME, dt);
-    const speed = Math.hypot(vx.v, vy.v); // px per second
+    const dx = t.x - plane.x;
+    const dy = t.y - plane.y;
+    const dist = Math.hypot(dx, dy);
+    plane.fly = smoothstep(PARK_IN, PARK_OUT, dist); // 1 = flying to its spot, 0 = parked
 
-    // "cruise" blends smoothly from 0 (parked, facing the cursor) to 1 (flying along its path)
-    plane.cruise = t.look ? smoothstep(25, 160, speed) : 1;
-
-    // blend the two directions as vectors (no sudden flips)
-    let dx = 0;
-    let dy = 0;
-    if (speed > 0.01) {
-      dx += (vx.v / speed) * plane.cruise;
-      dy += (vy.v / speed) * plane.cruise;
-    }
+    // where to point: toward its spot while flying, toward the cursor once parked (blended)
+    let wx = (dx / (dist || 1)) * plane.fly;
+    let wy = (dy / (dist || 1)) * plane.fly;
     if (t.look) {
       const lx = t.look.x - plane.x;
       const ly = t.look.y - plane.y;
       const ld = Math.hypot(lx, ly) || 1;
-      dx += (lx / ld) * (1 - plane.cruise);
-      dy += (ly / ld) * (1 - plane.cruise);
+      wx += (lx / ld) * (1 - plane.fly);
+      wy += (ly / ld) * (1 - plane.fly);
     }
-    if (dx || dy) {
-      let diff = Math.atan2(dy, dx) - plane.heading;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      const turn = diff * (1 - Math.exp(-TURN_SMOOTH * dt));
-      plane.heading += turn;
-      const bankTarget = Math.max(-1, Math.min(1, (turn / dt) * 0.5));
-      plane.bank += (bankTarget - plane.bank) * (1 - Math.exp(-4 * dt));
-    }
+    const diff = wrap(Math.atan2(wy, wx) - plane.heading);
+    const turn = Math.max(-MAX_TURN, Math.min(MAX_TURN, diff * TURN_GAIN)) * dt;
+    plane.heading += turn;
 
-    // contrails fade in/out with speed instead of switching on/off
-    const span = 13 * SIZE;
-    const nx = -Math.sin(plane.heading);
-    const ny = Math.cos(plane.heading);
-    const bx = plane.x - Math.cos(plane.heading) * 6 * SIZE;
-    const by = plane.y - Math.sin(plane.heading) * 6 * SIZE;
-    const strength = smoothstep(60, 300, speed);
+    // always flies forward; slows down when arriving or when its spot is behind it (tighter turns)
+    const toSpot = wrap(Math.atan2(dy, dx) - plane.heading);
+    const facing = 0.35 + 0.65 * Math.pow((1 + Math.cos(toSpot)) / 2, 2);
+    const want = Math.min(MAX_SPEED, dist * ARRIVE) * facing * plane.fly;
+    plane.speed += (want - plane.speed) * (1 - Math.exp(-ACCEL * dt));
+    plane.x += Math.cos(plane.heading) * plane.speed * dt;
+    plane.y += Math.sin(plane.heading) * plane.speed * dt;
+
+    // the last few pixels: glide gently into place
+    const settle = (1 - plane.fly) * (1 - Math.exp(-SETTLE * dt));
+    plane.x += dx * settle;
+    plane.y += dy * settle;
+
+    // wings tilt with the turn
+    const bankTarget = Math.max(-1, Math.min(1, (turn / dt) / MAX_TURN));
+    plane.bank += (bankTarget - plane.bank) * (1 - Math.exp(-5 * dt));
+
+    // contrails fade in/out with speed
+    const strength = smoothstep(60, 300, plane.speed);
     if (strength > 0.01) {
+      const span = 13 * SIZE;
+      const nx = -Math.sin(plane.heading);
+      const ny = Math.cos(plane.heading);
+      const bx = plane.x - Math.cos(plane.heading) * 6 * SIZE;
+      const by = plane.y - Math.sin(plane.heading) * 6 * SIZE;
       trails[0].push({ x: bx + nx * span, y: by + ny * span, t: now, s: strength });
       trails[1].push({ x: bx - nx * span, y: by - ny * span, t: now, s: strength });
     }
@@ -135,7 +140,7 @@ export function initPlane(canvas, toggle) {
   const OUTLINE = [...HALF, ...HALF.slice(1, -1).reverse().map(([x, y]) => [x, -y])];
 
   function drawPlane(now) {
-    const bob = Math.sin(now * 0.0015) * 1.5 * (1 - plane.cruise); // only bobs when parked
+    const bob = Math.sin(now * 0.0015) * 1.5 * (1 - plane.fly); // only bobs when parked
     ctx.save();
     ctx.translate(plane.x, plane.y + bob);
     ctx.rotate(plane.heading);
