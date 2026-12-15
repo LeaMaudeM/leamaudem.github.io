@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import About from "../components/About.astro";
 import { ZONES } from "../data/zones.js";
 
 // Split the name into letters so each one can animate and react to the cursor.
@@ -20,7 +21,18 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   </div>
 
   <!-- 2. Giant background word that changes with the cursor zone -->
-  <div class="bg-word" aria-hidden="true"><span class="is-in">{ZONES[0].word}</span><span></span></div>
+  <!-- 2a. Space backdrop: stars, a planet and a satellite -->
+  <canvas class="space" id="space" aria-hidden="true"></canvas>
+
+  <!-- 2b. Giant background word: each letter is a "reel" that rolls to the next word -->
+  <div class="bg-word" aria-hidden="true">
+    <span class="word" id="bg-word">
+      {[...ZONES[0].word].map((c) => (
+        <span class="reel"><span class="strip"><span>{c}</span></span></span>
+      ))}
+    </span>
+    <span class="measure" id="bg-measure"></span>
+  </div>
 
   <!-- 3. The little plane -->
   <canvas class="plane" id="plane" aria-hidden="true"></canvas>
@@ -45,7 +57,7 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   </header>
 
   <main class="hero">
-    <p class="eyebrow"><span class="pulse"></span> Looking for a 2027 internship</p>
+    <p class="eyebrow"><span class="pulse"></span> Software × Aerospace</p>
 
     <h1 class="name" aria-label="Léa-Maude Montpetit">
       {
@@ -62,8 +74,8 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
     </h1>
 
     <p class="tagline">
-      Computer science student at John Abbott College. I make games, spent a summer in aerodynamics at{" "}
-      <strong>CAE</strong>, and taught kids game dev for three years.
+      Computer science student at John Abbott College, focused on software for aerospace. Aerodynamics
+      intern at <strong>CAE</strong> and former programming instructor at StudioXP.
     </p>
 
     <div class="cta">
@@ -71,6 +83,8 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
       <a class="btn" href="#contact" data-magnetic="0.35">Say hi</a>
     </div>
   </main>
+
+  <About />
 
   <footer class="hud" aria-hidden="true">
     <span class="hud-coords" id="coords">X 0000 · Y 0000</span>
@@ -91,7 +105,11 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
   import { initName } from "../scripts/name.js";
   import { initZones, initClock } from "../scripts/zones.js";
   import { initPlane } from "../scripts/plane.js";
+  import { initSpace } from "../scripts/space.js";
+  import { initAbout } from "../scripts/about.js";
 
+  initSpace(document.getElementById("space"));
+  initAbout();
   initCursor();
   initZones();
   initClock();
@@ -151,41 +169,53 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
     font-variant-numeric: tabular-nums;
   }
 
-  /* ---------- Background word ---------- */
+  /* ---------- Space + background word ---------- */
+  .space {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
   .bg-word {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: 1;
     display: grid;
     place-items: center;
     pointer-events: none;
     overflow: hidden;
-  }
-  .bg-word {
+    font-size: min(29vw, 70vh);
+    letter-spacing: -0.04em;
+    font-variation-settings: "wght" 800, "wdth" 75, "opsz" 96;
     transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  /* two stacked layers that cross-fade slowly */
-  .bg-word span {
-    grid-area: 1 / 1;
-    opacity: 0;
-    scale: 0.97;
-    filter: blur(10px);
-    transition:
-      opacity 1.1s ease,
-      scale 1.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-      filter 1.1s ease;
-    font-size: min(38vw, 78vh);
-    line-height: 0.8;
-    letter-spacing: -0.04em;
+  .bg-word .word {
+    display: flex;
     white-space: nowrap;
-    font-variation-settings: "wght" 800, "wdth" 75, "opsz" 96;
-    color: color-mix(in srgb, var(--accent) 7%, transparent);
+    color: color-mix(in srgb, var(--accent) 6%, transparent);
     -webkit-text-stroke: 1.5px color-mix(in srgb, var(--accent) 40%, transparent);
   }
-  .bg-word span.is-in {
-    opacity: 1;
-    scale: 1;
-    filter: none;
+  /* each letter is a window (reel) onto a vertical strip of letters */
+  .bg-word .reel {
+    display: block;
+    height: 1em;
+    /* clip the rolling letters top/bottom only, so wide glyphs never get cut on the sides */
+    clip-path: inset(0 -0.5em);
+  }
+  .bg-word .strip {
+    display: block;
+  }
+  .bg-word .strip span {
+    display: block;
+    height: 1em;
+    line-height: 1em;
+  }
+  .bg-word .measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: pre;
   }
 
   /* ---------- Plane ---------- */
@@ -487,6 +517,28 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
     color: var(--ink);
   }
 
+  /* ---------- Scrolling ---------- */
+  html {
+    scroll-behavior: smooth;
+  }
+  .top {
+    transition:
+      opacity 0.8s ease,
+      translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background 0.4s,
+      backdrop-filter 0.4s;
+  }
+  .is-scrolled .top {
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px); /* keep the standard property last, or the minifier drops it */
+  }
+  .js.is-ready.in-about .hud {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
   /* ---------- Small screens ---------- */
   @media (max-width: 760px) {
     .nav,
@@ -504,12 +556,15 @@ const nameLines = lines.map((line) => [...line].map((ch) => ({ ch, i: n++ })));
     .name .line + .line {
       padding-left: 0;
     }
-    .bg-word span {
-      font-size: 40vw;
+    .bg-word {
+      font-size: 29vw;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
     .js .intro {
       display: none;
     }
